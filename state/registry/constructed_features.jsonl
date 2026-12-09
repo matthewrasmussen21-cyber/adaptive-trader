@@ -1139,3 +1139,27 @@
 {"name": "prod(op_margin,vol_63)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=op_margin, b=vol_63", "first_used_run": "R20261208-084432", "created_by": "random"}
 {"name": "prod(dvol_21,beta_252)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=dvol_21, b=beta_252", "first_used_run": "R20261208-084432", "created_by": "random"}
 {"name": "prod(idio_vol_63,range_21)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=idio_vol_63, b=range_21", "first_used_run": "R20261208-084432", "created_by": "random"}
+{"name": "ratio(vol_63,ret_5)", "description": "a / b on raw values where b > 0 with a=vol_63, b=ret_5", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(share_chg_yoy,ret_252)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=share_chg_yoy, b=ret_252", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "diff(ret_63,ret_252)", "description": "a - b on raw values (both features must share units, e.g. two returns) with a=ret_63, b=ret_252", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(rs_sector_63,vol_63)", "description": "a / b on raw values where b > 0 with a=rs_sector_63, b=vol_63", "first_used_run": "R20261209-073129", "created_by": "repair"}
+{"name": "ratio(idio_vol_63,ret_126)", "description": "a / b on raw values where b > 0 with a=idio_vol_63, b=ret_126", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(range_21,max_ret_21)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=range_21, b=max_ret_21", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(beta_252,vol_21)", "description": "a / b on raw values where b > 0 with a=beta_252, b=vol_21", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(share_chg_yoy,op_margin)", "description": "a / b on raw values where b > 0 with a=share_chg_yoy, b=op_margin", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(range_21,ey)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=range_21, b=ey", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(vol_63,log_mcap)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=vol_63, b=log_mcap", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(rs_spy_126,vol_21)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=rs_spy_126, b=vol_21", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(skew_63,volu_chg_5_63)", "description": "a / b on raw values where b > 0 with a=skew_63, b=volu_chg_5_63", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(up_frac_21,dist_low_252)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=up_frac_21, b=dist_low_252", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "diff(rs_spy_63,ret_252)", "description": "a - b on raw values (both features must share units, e.g. two returns) with a=rs_spy_63, b=ret_252", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(rev_yoy_ttm,up_frac_21)", "description": "a / b on raw values where b > 0 with a=rev_yoy_ttm, b=up_frac_21", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(roe,eps_yoy_q)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=roe, b=eps_yoy_q", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(op_margin,by)", "description": "a / b on raw values where b > 0 with a=op_margin, b=by", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(share_chg_yoy,roe)", "description": "a / b on raw values where b > 0 with a=share_chg_yoy, b=roe", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(rs_sector_63,vol_21)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=rs_sector_63, b=vol_21", "first_used_run": "R20261209-073129", "created_by": "repair"}
+{"name": "prod(eps_yoy_q,vol_21)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=eps_yoy_q, b=vol_21", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(cfy,share_chg_yoy)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=cfy, b=share_chg_yoy", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "prod(beta_252,volu_chg_21_126)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=beta_252, b=volu_chg_21_126", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(net_margin,share_chg_yoy)", "description": "a / b on raw values where b > 0 with a=net_margin, b=share_chg_yoy", "first_used_run": "R20261209-073129", "created_by": "random"}
+{"name": "ratio(volu_chg_21_126,roe)", "description": "a / b on raw values where b > 0 with a=volu_chg_21_126, b=roe", "first_used_run": "R20261209-073129", "created_by": "random"}
