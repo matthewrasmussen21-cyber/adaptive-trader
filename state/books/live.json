@@ -5,14 +5,14 @@
   "entry_date": {
     "SPY": "2026-10-22"
   },
-  "equity": 91874.1402805758,
+  "equity": 92107.90354427774,
   "growth": {
-    "SPY": 0.9197778556033984
+    "SPY": 0.9221181286187078
   },
   "halted": false,
   "kind": "live",
   "label": "hold SPY",
-  "last_date": "2026-12-10",
+  "last_date": "2026-12-11",
   "last_rebalance_date": "2026-10-21",
   "peak": 100661.51218920635,
   "pending": null,
@@ -25,6 +25,6 @@
   "spec_hash": "10e02f30b332e129",
   "start_date": "2026-10-22",
   "values": {
-    "SPY": 91874.01298911912
+    "SPY": 92107.77625282106
   }
 }
