@@ -22,6 +22,9 @@ exclude_leveraged_etfs = true  # leveraged/inverse ETFs embed leverage, which th
 [data]
 start = "2006-01-01"           # gives a 2007 feature start: GFC, 2011, 2015-16, 2018, 2020, 2022 regimes
 warmup_days = 260
+# Insider data sets are published quarterly; a quarter loaded in the historical backfill is
+# treated as available this many days after quarter end (live: the day it is first fetched).
+insider_publish_lag_days = 45
 benchmarks = ["SPY", "QQQ"]
 sector_etfs = ["XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC"]
 fred_series = ["VIXCLS", "T10Y2Y", "BAMLH0A0HYM2", "DGS10", "DTB3"]
@@ -49,6 +52,7 @@ purge_extra_days = 5           # gap = label horizon + this embargo before each 
 [gate]
 min_oos_trades = 100
 dsr_threshold = 0.95           # deflated Sharpe probability on returns in excess of the champion
+cluster_corr = 0.8             # trials whose monthly excess returns correlate >= this (average linkage) count as one
 min_regimes = 3                # must beat the champion in >= 3 of 4 market regimes
 min_regime_days = 120
 min_shadow_days = 42           # live shadow evidence before promotion (~2 months)

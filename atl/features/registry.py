@@ -46,6 +46,14 @@ XS = {  # cross-sectional (per ticker)
     "cfy": "TTM operating cash flow / market cap",
     "log_mcap": "log market cap (actual traded price x reported shares)",
     "days_since_filing": "Trading days since the latest SEC filing became available",
+    "earn_react_3d": "Return minus SPY from the close before to the close after the latest earnings release "
+                     "(SEC 8-K item 2.02); known from that second close",
+    "earn_drift": "Return minus SPY since the close after the latest earnings release",
+    "days_since_earn": "Trading days since the close after the latest earnings release",
+    "ins_net_180": "Insider open-market purchases minus sales ($, Form 4) filed in the last 180 days, "
+                   "divided by market cap; counted only once the SEC quarterly data set was available",
+    "ins_buy_filings_180": "Number of insider open-market purchase filings (Form 4) in the last 180 days, "
+                           "same availability rule",
 }
 
 MKT = {  # market context (one value per day, same for every ticker)
@@ -75,7 +83,7 @@ CONSTRUCT_OPS = {
 FUNDAMENTAL = {"rev_yoy_q", "rev_yoy_ttm", "eps_yoy_q", "ni_yoy_ttm", "gross_margin", "op_margin",
                "net_margin", "op_margin_chg", "roe", "accruals", "share_chg_yoy", "ey", "sy", "by",
                "cfy", "log_mcap", "days_since_filing"}
-RETURN_LIKE = {"ret_5", "ret_21", "ret_63", "ret_126", "ret_252", "rs_spy_63", "rs_spy_126",
+RETURN_LIKE = {"earn_react_3d", "earn_drift", "ret_5", "ret_21", "ret_63", "ret_126", "ret_252", "rs_spy_63", "rs_spy_126",
                "rs_sector_21", "rs_sector_63", "dist_high_252", "dist_low_252", "dist_high_63",
                "dist_low_63", "gap_1", "max_ret_21"}
 

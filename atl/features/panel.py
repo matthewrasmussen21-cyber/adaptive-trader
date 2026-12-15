@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import config
-from ..data import fundamentals, macro, prices, universe
+from ..data import events, fundamentals, insiders, macro, prices, universe
 
 
 @dataclass
@@ -28,6 +28,8 @@ class Panel:
     listings: pd.DataFrame    # indexed by ticker
     snapshots: pd.DataFrame   # fundamentals snapshots (cik, avail, metrics)
     macro: pd.DataFrame       # date x series
+    earnings: pd.DataFrame | None = None   # cik, filing_date (8-K item 2.02)
+    insider: pd.DataFrame | None = None    # open-market insider trades with availability dates
 
     @property
     def adj_open(self) -> pd.DataFrame:
@@ -85,8 +87,13 @@ def build_panel(as_of: pd.Timestamp | None = None, start: str | None = None,
         mac = mac[mac["date"] <= pd.Timestamp(as_of)]
     macw = (mac.pivot_table(index="date", columns="series", values="value")
             if len(mac) else pd.DataFrame(index=dates))
+    earn = events.load()
+    ins = insiders.load()
+    if as_of is not None:
+        earn = earn[earn["filing_date"] <= pd.Timestamp(as_of)]
+        ins = ins[pd.to_datetime(ins["avail"]) <= pd.Timestamp(as_of)] if len(ins) else ins
     return Panel(dates, tickers, w["open"], w["high"], w["low"], w["close"], w["adj_close"],
-                 w["volume"], true_close, lst.reindex(tickers), snaps, macw)
+                 w["volume"], true_close, lst.reindex(tickers), snaps, macw, earn, ins)
 
 
 def eligibility(p: Panel) -> pd.DataFrame:

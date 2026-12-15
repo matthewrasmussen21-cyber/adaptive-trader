@@ -224,7 +224,12 @@ def update(tickers: list[str], start: str, lookback_days: int = 10, recheck_days
     skip = set(illiq["ticker"]) - stale
     known = set(old["ticker"].unique()) if len(old) else set()
     fresh = [t for t in tickers if t not in known and t not in skip]
-    refresh = [t for t in tickers if t in known]
+    # Refresh only names that are still trading: a ticker whose last bar is weeks old has been
+    # delisted or renamed, and asking the source about it every day only slows the run down.
+    last_bar = old.groupby("ticker")["date"].max() if len(old) else pd.Series(dtype="datetime64[ns]")
+    live_cut = (old["date"].max() - pd.Timedelta(days=30)) if len(old) else None
+    alive = set(last_bar[last_bar >= live_cut].index) if live_cut is not None else set()
+    refresh = [t for t in tickers if t in known and (t in alive or t in must_keep)]
     new_parts, sp_parts, missing, newly_illiquid = [], [old_sp], [], []
     for i in range(0, len(fresh), 800):            # bounded memory: filter each block right away
         block = fresh[i:i + 800]
@@ -238,6 +243,11 @@ def update(tickers: list[str], start: str, lookback_days: int = 10, recheck_days
         since = (old["date"].max() - pd.Timedelta(days=lookback_days)).strftime("%Y-%m-%d")
         d, s, m = download(refresh, since, use_fallback=False, log=log)
         new_parts.append(d); sp_parts.append(s)
+        if m:   # one slower retry in small batches for names the source skipped (rate limiting)
+            time.sleep(30)
+            d2, s2, m2 = download(m, since, chunk=20, use_fallback=False, log=log)
+            new_parts.append(d2); sp_parts.append(s2)
+            missing += m2
     new = pd.concat(new_parts, ignore_index=True) if new_parts else pd.DataFrame(columns=COLS)
     df = merge(old, new)
     save(df, pd.concat(sp_parts, ignore_index=True))

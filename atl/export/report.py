@@ -104,7 +104,9 @@ def build(days: int = 7, until: str | None = None) -> str:
                    and c["gate_cv"]["checks"]["drawdown_within_limit"])
         passed = sum(r["cv_passed"] for r in runs)
         touched = sum(r["holdout_touched"] for r in runs)
-        out.append(f"{len(runs)} research run(s), {len(wk)} strategies tested this week ({total:,} in total). "
+        eff = runs[-1].get("effective_trials") or {}
+        eff_txt = f", about {eff['n_effective']:,} effectively independent" if eff.get("n_effective") else ""
+        out.append(f"{len(runs)} research run(s), {len(wk)} strategies tested this week ({total:,} in total{eff_txt}). "
                    f"{beat} beat SPY within the drawdown limit; {passed} passed the walk-forward gate; "
                    f"{touched} went to the locked holdout.")
         out += ["", "| Run | Tested | Beat SPY in limit | Best luck-adjusted confidence | Best OOS CAGR |",

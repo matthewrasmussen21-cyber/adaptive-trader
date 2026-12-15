@@ -16,9 +16,13 @@ from ..features import store as fstore
 from ..ledger import books
 from ..strategies.spec import behavior_key, features_used, label, spec_hash
 from ..validation import evaluate as ev
+from ..validation import trials as trials_mod
 from . import generator
 
 MAX_HOLDOUT_TOUCHES_PER_RUN = 5
+REGATE_TOP = 30
+EXPLORE_MIN_USES = 150
+EXPLORE_WEIGHT = 3.0
 
 
 def history() -> list[dict]:
@@ -218,7 +222,14 @@ def run(n: int | None = None, seed: int | None = None, note: str = "", log=print
     p_learned = float(np.clip(n_valid / 2000, 0.0, 0.5))
     elites = select_elites(hist)
     pool = [h["spec"] for h in sorted(learnable, key=fitness, reverse=True)[:max(10, n_valid // 10)]]
-    gen = generator.Generator(rng, {k: v["weight"] for k, v in fstats.items() if v.get("weight")}, cfg,
+    # Exploration bonus: inputs with little evidence yet (e.g. newly added data) are sampled
+    # more until they have been tried enough to judge.
+    weights = {k: (max(v["weight"], EXPLORE_WEIGHT) if v.get("used", 0) < EXPLORE_MIN_USES else v["weight"])
+               for k, v in fstats.items() if v.get("weight")}
+    for f in registry.XS:
+        if f not in fstats and f not in unavailable:
+            weights[f] = EXPLORE_WEIGHT
+    gen = generator.Generator(rng, weights, cfg,
                               unavailable=unavailable, param_pool=pool, p_learned=p_learned)
     leaderboard = [{"label": h["label"], "spec": h["spec"], "cv": {k: h["cv"].get(k) for k in
                     ("cagr", "max_drawdown", "sharpe", "trades")},
@@ -248,9 +259,47 @@ def run(n: int | None = None, seed: int | None = None, note: str = "", log=print
         if (i + 1) % 25 == 0:
             log(f"  {i + 1}/{len(props)} evaluated ({time.time() - t0:.0f}s)")
     tested = len(results)
-    n_trials = len(hist) + tested
     trial_srs += [r[2] for r in results]
+
+    # Re-gate the strongest earlier candidates under the current (effective) trial count. They
+    # were already counted as trials; re-running them adds none, it only re-decides the gate.
+    regated = []
+    for h in sorted((x for x in hist if fitness(x) > -5), key=fitness, reverse=True)[:REGATE_TOP]:
+        try:
+            regated.append((h, ev.run_cv(ctx, h["spec"])))
+        except Exception:
+            continue
+
+    # Signatures for every evaluated strategy, then the effective number of independent trials.
+    sigs, sig_h, sig_o = [], [], []
+    for spec, cv, _ in results:
+        sigs.append(trials_mod.signature(cv["series"], champ["cv"]["series"]))
+        sig_h.append(spec_hash(spec)); sig_o.append(spec.get("origin") or "random")
+    for h, cv in regated:
+        sigs.append(trials_mod.signature(cv["series"], champ["cv"]["series"]))
+        sig_h.append(h["spec_hash"]); sig_o.append(h.get("origin") or "random")
+    trials_mod.save(run_id, sig_h, sig_o, sigs)
+    totals: dict[str, int] = {}
+    for x in hist:
+        if x.get("gate_cv") or x.get("error"):
+            o = x.get("origin") or "random"
+            totals[o] = totals.get(o, 0) + 1
+    for spec, _, _ in results:
+        o = spec.get("origin") or "random"
+        totals[o] = totals.get(o, 0) + 1
+    eff = trials_mod.effective(totals)
+    n_trials = eff["n_effective"]
+    n_raw = eff["n_raw"]
+    log(f"trials: {n_raw} tested, {n_trials} effectively independent (clusters at corr >= {eff['cluster_corr']})")
+
     passers = []
+    for h, cv in regated:
+        g = ev.gate_cv(ctx, cv, champ["cv"], n_trials, trial_srs)
+        cand_chain.append("REGATE", {"run_id": run_id, "spec_hash": h["spec_hash"], "label": h["label"],
+                                     "passed": g["passed"], "checks": g["checks"],
+                                     "dsr": round(g["dsr"]["dsr"], 4), "n_trials": n_trials, "n_trials_raw": n_raw})
+        if g["passed"]:
+            passers.append((h["spec"], cv, g))
     for spec, cv, asr in results:
         h = spec_hash(spec)
         g = ev.gate_cv(ctx, cv, champ["cv"], n_trials, trial_srs)
@@ -258,7 +307,7 @@ def run(n: int | None = None, seed: int | None = None, note: str = "", log=print
                "parent": spec.get("parent"), "hypothesis": _hypothesis(spec), "features": features_used(spec),
                "champion_hash": champ["hash"], "cv": cv["metrics"], "folds": cv["folds"],
                "gate_cv": {"passed": g["passed"], "checks": g["checks"], "dsr": round(g["dsr"]["dsr"], 4),
-                           "n_trials": n_trials, "regime_wins": g["regime_wins"],
+                           "n_trials": n_trials, "n_trials_raw": n_raw, "regime_wins": g["regime_wins"],
                            "active_sr_daily": round(g["active_sr_daily"], 6)}}
         cand_chain.append("CANDIDATE", rec)
         _log_constructed(spec, run_id)
@@ -301,7 +350,7 @@ def run(n: int | None = None, seed: int | None = None, note: str = "", log=print
                "holdout_touched": len(queue),
                "new_challengers": [c["hash"] for c in promoted_to_shadow],
                "challengers": [c["hash"] for c in challengers],
-               "total_trials": len(hist) + tested, "champion": champ["hash"],
+               "total_trials": len(hist) + tested, "effective_trials": eff, "champion": champ["hash"],
                "champion_cv_cagr": champ["cv"]["metrics"]["cagr"],
                "best_cv": max((score(r) for r in history() if r.get("run_id") == run_id), default=None),
                "learning": _learning_summary(run_id, exploit, p_learned, gen.counts, unavailable),

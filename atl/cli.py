@@ -60,6 +60,32 @@ def cmd_data(a) -> None:
         gaps["fundamentals_companies"] = int(snaps["cik"].nunique()) if len(snaps) else 0
         gaps["fundamentals_requested"] = len(ciks)
         log(f"fundamentals: {gaps['fundamentals_companies']}/{len(ciks)} companies with XBRL facts")
+    if a.what in ("events", "all"):
+        from .data import events
+        lst = universe.load_listings()
+        ciks = sorted({int(c) for c, e in zip(lst["cik"], lst["is_etf"]) if pd.notna(c) and not e})
+        try:
+            res = events.update(ciks, log=log)
+        except Exception as e:      # keep yesterday's events rather than lose the day's marks
+            log(f"::warning title=events not refreshed::{str(e)[:300]}")
+            old = events.load()
+            res = {"events": len(old), "companies": int(old["cik"].nunique()) if len(old) else 0,
+                   "first": None, "last": str(old["filing_date"].max().date()) if len(old) else None,
+                   "error": str(e)[:300]}
+        gaps["earnings_events"] = res
+        log(f"events: {res['events']} earnings releases for {res['companies']} companies ({res['first']}..{res['last']})")
+    if a.what in ("insiders", "all"):
+        from .data import insiders
+        try:
+            res = insiders.update(log=log)
+        except Exception as e:
+            log(f"::warning title=insiders not refreshed::{str(e)[:300]}")
+            old = insiders.load()
+            res = {"trades": len(old), "quarters": int(old["quarter"].nunique()) if len(old) else 0,
+                   "fetched": [], "not_yet_published": [], "error": str(e)[:300]}
+        gaps["insider_trades"] = {k: res[k] for k in ("trades", "quarters", "not_yet_published")}
+        log(f"insiders: {res['trades']} open-market trades over {res['quarters']} quarters; "
+            f"fetched {len(res['fetched'])}; not yet published: {', '.join(res['not_yet_published']) or 'none'}")
     if a.what in ("macro", "all"):
         m, notes = macro.fetch(cfg["data"]["fred_series"], log=log)
         macro.save(m)
@@ -225,7 +251,8 @@ def cmd_synthetic(a) -> None:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="atl", description="Adaptive Trader")
     sp = ap.add_subparsers(dest="cmd", required=True)
-    d = sp.add_parser("data"); d.add_argument("what", choices=["listings", "prices", "fundamentals", "macro", "all"])
+    d = sp.add_parser("data"); d.add_argument("what", choices=["listings", "prices", "fundamentals", "events",
+                                                           "insiders", "macro", "all"])
     d.add_argument("--limit", type=int, default=0); d.set_defaults(fn=cmd_data)
     sp.add_parser("bootstrap").set_defaults(fn=cmd_bootstrap)
     sp.add_parser("features").set_defaults(fn=cmd_features)

@@ -75,6 +75,93 @@ def _asof_fundamentals(p: Panel, cols: list[str]) -> dict[str, pd.DataFrame]:
     return out
 
 
+EVENT_STALE = 130      # trading days an earnings-event value stays live without a new event
+INSIDER_WINDOW = 180   # calendar days of insider trades counted (by filing date)
+
+
+def _cik_cols(p: Panel) -> dict[int, list[int]]:
+    out: dict[int, list[int]] = {}
+    for j, c in enumerate(p.listings["cik"].values):
+        if c is not None and not pd.isna(c):
+            out.setdefault(int(c), []).append(j)
+    return out
+
+
+def _earnings_features(p: Panel, adj: pd.DataFrame, spy: pd.Series) -> dict[str, pd.DataFrame]:
+    """Abnormal return around each earnings release (8-K item 2.02): close of the last trading
+    day before the filing date to the close of the first trading day after it, minus SPY over
+    the same window. Known at that second close, so it enters the row of that day."""
+    D, N = adj.shape
+    react = np.full((D, N), np.nan, dtype="float32")
+    base = np.full((D, N), np.nan, dtype="float64")
+    spy_base = np.full((D, N), np.nan, dtype="float64")
+    at = np.full((D, N), np.nan, dtype="float32")
+    ev = p.earnings
+    if ev is not None and len(ev):
+        cols = _cik_cols(p)
+        A = adj.to_numpy(dtype="float64")
+        S = spy.to_numpy(dtype="float64")
+        dates = p.dates.values
+        d = np.searchsorted(dates, ev["filing_date"].values.astype("datetime64[ns]"), side="left")
+        for c, di in zip(ev["cik"].astype(int).values, d):
+            if di < 1 or di + 1 >= D:
+                continue
+            for j in cols.get(int(c), ()):
+                a0, a1 = A[di - 1, j], A[di + 1, j]
+                if not (np.isfinite(a0) and np.isfinite(a1)) or a0 <= 0:
+                    continue
+                react[di + 1, j] = (a1 / a0 - 1) - (S[di + 1] / S[di - 1] - 1)
+                base[di + 1, j] = a1
+                spy_base[di + 1, j] = S[di + 1]
+                at[di + 1, j] = di + 1
+    idx, cols_ = p.dates, p.tickers
+    ff = lambda x: pd.DataFrame(x, index=idx, columns=cols_).ffill(limit=EVENT_STALE)  # noqa: E731
+    react_f, base_f, spyb_f, at_f = ff(react), ff(base), ff(spy_base), ff(at)
+    rows = pd.DataFrame(np.repeat(np.arange(D, dtype="float32")[:, None], N, axis=1), index=idx, columns=cols_)
+    spy_now = pd.DataFrame(np.repeat(spy.to_numpy()[:, None], N, axis=1), index=idx, columns=cols_)
+    drift = (adj / base_f - 1) - (spy_now / spyb_f - 1)
+    return {"earn_react_3d": react_f, "earn_drift": drift, "days_since_earn": rows - at_f}
+
+
+def _insider_features(p: Panel, mcap: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Open-market insider trades over the last INSIDER_WINDOW days (by filing date), counted
+    only from the trading day after each trade's data became available."""
+    D, N = len(p.dates), len(p.tickers)
+    net = np.zeros((D + 1, N))
+    buys = np.zeros((D + 1, N))
+    first = np.full(N, D)                      # first row with any available insider data, per column
+    tr = p.insider
+    if tr is not None and len(tr):
+        cols = _cik_cols(p)
+        dates = p.dates.values
+        start = np.searchsorted(dates, (pd.to_datetime(tr["avail"]) + pd.Timedelta(days=1)).values
+                                .astype("datetime64[ns]"), side="left")
+        end = np.searchsorted(dates, (pd.to_datetime(tr["filing_date"]) + pd.Timedelta(days=INSIDER_WINDOW))
+                              .values.astype("datetime64[ns]"), side="right")
+        val = tr["value"].fillna(0).to_numpy(dtype="float64")
+        sign = np.where(tr["code"].to_numpy() == "P", 1.0, -1.0)
+        is_buy = (tr["code"].to_numpy() == "P").astype(float)
+        # one count per purchase filing, not per line item
+        first_line = ~tr.duplicated(["accession", "code"]).to_numpy()
+        for c, a, e, v, sg, b, fl in zip(tr["cik"].astype(int).values, start, end, val, sign, is_buy, first_line):
+            if a >= e or a >= D:
+                continue
+            for j in cols.get(int(c), ()):
+                net[a, j] += sg * v
+                net[e, j] -= sg * v
+                if b and fl:
+                    buys[a, j] += 1
+                    buys[e, j] -= 1
+                first[j] = min(first[j], a)
+    net_c = np.cumsum(net, axis=0)[:D]
+    buys_c = np.cumsum(buys, axis=0)[:D]
+    # companies never covered by the data set stay missing rather than reading as zero activity
+    covered = pd.DataFrame(np.arange(D)[:, None] >= first[None, :], index=p.dates, columns=p.tickers)
+    netf = pd.DataFrame(net_c, index=p.dates, columns=p.tickers).where(covered)
+    buyf = pd.DataFrame(buys_c, index=p.dates, columns=p.tickers).where(covered)
+    return {"ins_net_180": netf / mcap, "ins_buy_filings_180": buyf}
+
+
 def compute(p: Panel, sink=None) -> tuple[dict[str, pd.DataFrame], pd.DataFrame, pd.DataFrame]:
     """Compute every base feature. With `sink(name, ndarray)`, each feature is handed off as
     soon as it exists and not kept, so peak memory stays near a few panel-sized frames."""
@@ -146,9 +233,13 @@ def compute(p: Panel, sink=None) -> tuple[dict[str, pd.DataFrame], pd.DataFrame,
     for name, src in (("ey", "net_income_ttm"), ("sy", "revenue_ttm"), ("by", "equity"), ("cfy", "cfo_ttm")):
         emit(name, fd.get(src) / mcap)
     emit("log_mcap", np.log(mcap))
-    del mcap
     emit("days_since_filing", fd.since())
     del fd
+    for name, df in _earnings_features(p, adj, spy).items():
+        emit(name, df)
+    for name, df in _insider_features(p, mcap).items():
+        emit(name, df)
+    del mcap
 
     elig = eligibility(p)
     m = pd.DataFrame(index=p.dates)

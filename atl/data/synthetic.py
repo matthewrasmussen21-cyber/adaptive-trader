@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import paths
-from . import fundamentals, macro, prices
+from . import events, fundamentals, insiders, macro, prices
 
 
 def generate(n_stocks: int = 300, start: str = "2010-01-01", end: str = "2026-12-31",
@@ -142,8 +142,23 @@ def generate(n_stocks: int = 300, start: str = "2010-01-01", end: str = "2026-12
     }.items():
         mac.append(pd.DataFrame({"date": dates, "value": vals, "series": sid}))
     mac = pd.concat(mac, ignore_index=True)
+    # earnings releases (8-K 2.02) a few days to two weeks before the 10-Q, and insider trades
+    erows, irows = [], []
+    for i in range(n_stocks):
+        for q in range(Q):
+            f = q_ends[q] + pd.Timedelta(days=int(filed_lag[q, i]) - int(rng.integers(3, 15)))
+            erows.append((1000 + i, f, f + pd.Timedelta(hours=16, minutes=30)))
+        for _ in range(int(rng.integers(0, 12))):
+            fd = dates[int(rng.integers(0, D))]
+            code = "P" if rng.random() < 0.3 else "S"
+            sh = float(rng.integers(1000, 50000)); px = float(rng.uniform(10, 100))
+            qend = fd + pd.offsets.QuarterEnd(0)
+            irows.append((1000 + i, 77, f"A{i}-{fd.date()}-{code}", fd, fd, code, sh, px, sh * px,
+                          f"{qend.year}q{qend.quarter}", qend + pd.Timedelta(days=45)))
+    earn = pd.DataFrame(erows, columns=["cik", "filing_date", "accepted"])
+    ins = pd.DataFrame(irows, columns=insiders.COLS)
     return {"ohlcv": ohlcv, "splits": pd.concat(splits), "listings": listings, "facts": facts,
-            "macro": mac, "latent_growth": g, "q_ends": q_ends}
+            "macro": mac, "latent_growth": g, "q_ends": q_ends, "earnings": earn, "insiders": ins}
 
 
 def install(**kw) -> dict:
@@ -155,4 +170,6 @@ def install(**kw) -> dict:
     fundamentals.save_facts(d["facts"])
     fundamentals.save_snapshots(fundamentals.snapshots(d["facts"]))
     macro.save(d["macro"])
+    events.save(d["earnings"])
+    insiders.save(d["insiders"])
     return d

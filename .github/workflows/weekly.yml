@@ -5,6 +5,8 @@ on:
   schedule:
     - cron: "23 14 * * 6"
   workflow_dispatch:
+  push:
+    paths: [".github/weekly.txt"]
 permissions:
   contents: write
 concurrency:
@@ -23,6 +25,8 @@ jobs:
       - run: |
           scripts/run.sh 'verify' python -m atl verify
           scripts/run.sh 'data fundamentals' python -m atl data fundamentals
+          scripts/run.sh 'data events' python -m atl data events
+          scripts/run.sh 'data insiders' python -m atl data insiders
           scripts/run.sh 'features' python -m atl features
           scripts/run.sh 'weekly' python -m atl weekly
           scripts/run.sh 'research' python -m atl research -n 300

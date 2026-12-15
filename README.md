@@ -38,6 +38,15 @@ An autonomous, self-improving US equity research system that paper trades and ke
 
 **Trial and error:** the generator learns from every logged candidate. Fitness is progress toward the gate (excess Sharpe vs the champion, regimes won, checks failed), not raw CAGR. The fittest candidates (at most 3 per signal set, so refinement can't collapse onto one idea) are refined by mutation, crossover, and *repair*: a targeted change aimed at the specific check a candidate failed. Portfolio settings are sampled partly from what the fittest candidates use, and the share of each run spent refining grows from 15% to 60% as evidence accumulates. Equivalent specs (e.g. `+1.00·roe` and `+0.62·roe`) are recognized and tested once. Inputs with no data over the research period are excluded (`state/registry/feature_availability.json`).
 
+**New information (Dec 2026):** five inputs from free SEC sources, all point-in-time:
+- earnings releases (8-K item 2.02, from the SEC bulk submissions archive, refreshed daily): `earn_react_3d` (return minus SPY from the close before to the close after the release), `earn_drift` (since then), `days_since_earn`
+- insider open-market trades (Form 4, SEC quarterly Insider Transactions Data Sets, refreshed weekly): `ins_net_180` (purchases minus sales over 180 days / market cap), `ins_buy_filings_180`. The data sets are quarterly, so a trade counts only from the day its quarter's file was available (live: the day first fetched; history: quarter end + 45 days). The same rule applies in backtests.
+- institutional ownership (13F) is not used: the free data sets identify securities by CUSIP and there is no free CUSIP-to-ticker map.
+
+New inputs get an exploration bonus (sampled 3x as often until tried 150 times).
+
+**Effective trial count:** every evaluated candidate leaves a signature (monthly excess return over the champion). Signatures are clustered (average linkage, correlation >= 0.8 = one bet), and the deflated Sharpe test counts clusters rather than raw specs. Trials from before signatures existed are counted with the clusters-per-trial ratio measured within their own origin. Each research run also re-gates the 30 fittest earlier candidates under the current count (no new trials). `state/registry/signatures/`.
+
 **Feature learning:** sampling weights over features are updated from the candidate log — features over-represented among the top decile of out-of-sample results get sampled more; features never there decay toward a floor (never zero). Constructed features (`diff`, `ratio`, `prod`, `neg`) are documented in `state/registry/constructed_features.jsonl` when first created.
 
 **What the review agent can't do:** edit the live champion. Its only outputs are a report and a note to the next research run. All changes go through the gate. No rule is changed to fit recent losses.
