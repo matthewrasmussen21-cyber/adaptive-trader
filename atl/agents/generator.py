@@ -331,9 +331,43 @@ Current champion: {champion}
 Return ONLY a JSON array of {n} specs."""
 
 
+LAST_LLM: dict = {}
+PORTFOLIO_DEFAULTS = {"nan_policy": "exclude", "weighting": "equal", "hold_buffer": 1.0,
+                      "prefilter": None, "regime": None}
+
+
+def _parse_specs(text: str) -> list:
+    """Parse a JSON array of specs, salvaging complete objects if the array was cut off."""
+    start = text.find("[")
+    if start < 0:
+        return []
+    end = text.rfind("]")
+    try:
+        v = json.loads(text[start:end + 1])
+        return v if isinstance(v, list) else []
+    except Exception:
+        pass
+    dec, out, i = json.JSONDecoder(), [], start + 1
+    while i < len(text):
+        while i < len(text) and text[i] in " \n\r\t,":
+            i += 1
+        if i >= len(text) or text[i] != "{":
+            break
+        try:
+            obj, i = dec.raw_decode(text, i)
+            out.append(obj)
+        except Exception:
+            break
+    return out
+
+
 def llm_proposals(n: int, leaderboard: list[dict], feature_stats: dict, champion: dict, n_trials: int,
                   model: str, log=print, unavailable: set[str] | None = None) -> list[dict]:
+    """Ask Claude for candidate specs. The outcome (including any failure) is recorded in
+    LAST_LLM and lands in the research run's report, so a silent failure is visible."""
+    LAST_LLM.clear()
     key = os.environ.get("ANTHROPIC_API_KEY")
+    LAST_LLM.update({"enabled": bool(key), "requested": n, "returned": 0, "valid": 0})
     if not key or n <= 0:
         return []
     import requests
@@ -346,20 +380,33 @@ def llm_proposals(n: int, leaderboard: list[dict], feature_stats: dict, champion
         feature_evidence=json.dumps({k: v.get("lift") for k, v in feature_stats.items()})[:4000],
         champion=json.dumps(champion, default=str)[:2000], n=n)
     try:
-        r = requests.post("https://api.anthropic.com/v1/messages", timeout=180, headers={
+        r = requests.post("https://api.anthropic.com/v1/messages", timeout=420, headers={
             "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            json={"model": model, "max_tokens": 8000, "messages": [{"role": "user", "content": prompt}]})
-        r.raise_for_status()
-        text = "".join(b.get("text", "") for b in r.json().get("content", []))
-        start, end = text.find("["), text.rfind("]")
-        specs = json.loads(text[start:end + 1])
+            json={"model": model, "max_tokens": 16000, "messages": [{"role": "user", "content": prompt}]})
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+        js = r.json()
+        LAST_LLM["stop_reason"] = js.get("stop_reason")
+        text = "".join(b.get("text", "") for b in js.get("content", []) if b.get("type") == "text")
+        specs = _parse_specs(text)
+        if not specs:
+            raise RuntimeError(f"no specs parsed (stop_reason {js.get('stop_reason')}); reply began: {text[:200]!r}")
     except Exception as e:
-        log(f"LLM proposer unavailable: {e}")
+        LAST_LLM["error"] = f"{type(e).__name__}: {e}"[:400]
+        log(f"LLM proposer unavailable: {LAST_LLM['error']}")
         return []
-    out = []
-    for s in specs if isinstance(specs, list) else []:
-        if isinstance(s, dict) and not validate(s, unavailable or set()):
-            s["origin"] = "llm"
-            out.append(s)
-    log(f"LLM proposer: {len(out)}/{len(specs) if isinstance(specs, list) else 0} valid specs")
+    out, rejects = [], []
+    for s in specs:
+        if not isinstance(s, dict):
+            continue
+        for k, v in PORTFOLIO_DEFAULTS.items():
+            s.setdefault(k, v)
+        errs = validate(s, unavailable or set())
+        if errs:
+            rejects.append("; ".join(errs)[:160])
+            continue
+        s["origin"] = "llm"
+        out.append(s)
+    LAST_LLM.update({"returned": len(specs), "valid": len(out), "rejections": rejects[:5]})
+    log(f"LLM proposer: {len(out)}/{len(specs)} valid specs")
     return out

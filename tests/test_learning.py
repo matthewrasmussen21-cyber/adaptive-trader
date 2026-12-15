@@ -1,5 +1,6 @@
 """The learner: equivalent strategies, unavailable inputs, and targeted trial-and-error."""
 import copy
+import json
 
 import numpy as np
 
@@ -99,3 +100,23 @@ def test_ml_survives_inputs_with_no_data_in_a_training_window(market, ctx):
     assert s.models and len(s.models[0][2].atl_live_cols) == 3
     sc = s.scores(market["fs"], ctx.test_windows[0][0] + 5)
     assert sc is not None and np.isfinite(sc).sum() > 5
+
+
+def test_llm_reply_parsing_and_defaults(monkeypatch):
+    from atl.agents import generator as g
+    good = {"family": "rank", "terms": [{"feature": "roe", "weight": 1.0}], "n_positions": 20,
+            "rebalance_days": 21, "max_weight": 0.1, "hypothesis": "h"}
+    text = "```json\n[" + json.dumps(good) + "," + json.dumps({**good, "n_positions": 30})[:-5]   # cut off
+
+    class R:
+        status_code = 200
+
+        def json(self):
+            return {"stop_reason": "max_tokens", "content": [{"type": "text", "text": text}]}
+
+    import requests
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.setattr(requests, "post", lambda *a, **k: R())
+    out = g.llm_proposals(2, [], {}, {}, 10, "m", log=lambda *a: None)
+    assert len(out) == 1 and out[0]["origin"] == "llm" and out[0]["nan_policy"] == "exclude"
+    assert g.LAST_LLM["returned"] == 1 and g.LAST_LLM["stop_reason"] == "max_tokens"

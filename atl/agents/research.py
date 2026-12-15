@@ -336,7 +336,7 @@ def _learning_summary(run_id: str, exploit: float, p_learned: float, counts: dic
             "proposed_by_origin": counts, "by_origin": by_origin,
             "best_fitness": round(max(allf), 4) if allf else None,
             "best_dsr": max((float(r["gate_cv"]["dsr"]) for r in recs), default=None),
-            "unavailable_inputs": sorted(unavailable)}
+            "unavailable_inputs": sorted(unavailable), "llm": dict(generator.LAST_LLM)}
 
 
 def _touched_series() -> dict:
