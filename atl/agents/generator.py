@@ -25,7 +25,7 @@ import os
 import numpy as np
 
 from ..features import registry
-from ..strategies.spec import behavior_key, spec_hash, validate
+from ..strategies.spec import behavior, behavior_key, spec_hash, validate
 
 XS = list(registry.XS)
 MKT = list(registry.MKT)
@@ -283,6 +283,9 @@ class Generator:
                 s = self.random_ml(); s["origin"] = "random"
             else:
                 s = self.random_rank(); s["origin"] = "random"
+            if s.get("family") == "rank":
+                # merged, rescaled weights (sum |w| = 1): same trades, readable labels
+                s["terms"] = behavior(s)["terms"] or s["terms"]
             if validate(s, self.unavailable):
                 continue
             k = behavior_key(s, self.unavailable)
