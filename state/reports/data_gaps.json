@@ -7,7 +7,7 @@
     "Historical index membership, short interest, analyst estimates, options data and intraday prices are not available from free sources and are not used.",
     "Cash earns 0% in the paper book (conservative versus a money-market sweep)."
   ],
-  "updated_at": "2026-12-15T03:12:54.192795+00:00",
+  "updated_at": "2026-12-15T16:31:10.777337+00:00",
   "prices_missing": [
     "",
     "EQH-A",
@@ -16,9 +16,29 @@
     "MS-F",
     "SCE-L",
     "STT-G",
-    "TFC-I"
+    "TFC-I",
+    "CLGN",
+    "IPFX",
+    "KAZR",
+    "MGPI",
+    "NWE",
+    "PASG",
+    "PCRX",
+    "PTLE",
+    "SSTI",
+    "ACH",
+    "ARI",
+    "BIPC",
+    "BKH",
+    "BOW",
+    "DV",
+    "IBO",
+    "ITGR",
+    "LXFR",
+    "UTZ",
+    "VSME"
   ],
-  "prices_missing_count": 8,
+  "prices_missing_count": 28,
   "illiquid_skipped": 3700,
   "macro_sources": {
     "VIXCLS": "Yahoo ^VIX close (same index)",
@@ -30,17 +50,14 @@
   "fundamentals_companies": 4603,
   "fundamentals_requested": 4856,
   "earnings_events": {
-    "events": 215192,
+    "events": 215204,
     "companies": 3928,
     "first": "2004-08-23",
-    "last": "2026-12-11"
+    "last": "2026-12-14"
   },
   "insider_trades": {
-    "trades": 3441628,
-    "quarters": 81,
-    "not_yet_published": [
-      "2026q2",
-      "2026q3"
-    ]
+    "trades": 3505150,
+    "quarters": 83,
+    "not_yet_published": []
   }
 }
