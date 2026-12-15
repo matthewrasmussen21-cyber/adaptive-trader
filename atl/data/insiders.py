@@ -21,7 +21,9 @@ import pandas as pd
 from ..config import config, paths
 from .http import sec_user_agent
 
-URL = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{y}q{q}_form345.zip"
+# The SEC moved newer files to a second path in 2026; try both.
+URLS = ("https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{y}q{q}_form345.zip",
+        "https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/{y}q{q}_form345.zip")
 COLS = ["cik", "owner_cik", "accession", "filing_date", "trans_date", "code", "shares", "price", "value",
         "quarter", "avail"]
 
@@ -99,7 +101,10 @@ def update(log=print, today: pd.Timestamp | None = None) -> dict:
         key = f"{y}q{q}"
         if key in have:
             continue
-        r = requests.get(URL.format(y=y, q=q), headers={"User-Agent": sec_user_agent()}, timeout=300)
+        for url in URLS:
+            r = requests.get(url.format(y=y, q=q), headers={"User-Agent": sec_user_agent()}, timeout=300)
+            if r.status_code != 404:
+                break
         if r.status_code == 404:
             missing.append(key)
             continue
