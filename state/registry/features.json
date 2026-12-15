@@ -42,7 +42,12 @@
     "by": "Book equity / market cap",
     "cfy": "TTM operating cash flow / market cap",
     "log_mcap": "log market cap (actual traded price x reported shares)",
-    "days_since_filing": "Trading days since the latest SEC filing became available"
+    "days_since_filing": "Trading days since the latest SEC filing became available",
+    "earn_react_3d": "Return minus SPY from the close before to the close after the latest earnings release (SEC 8-K item 2.02); known from that second close",
+    "earn_drift": "Return minus SPY since the close after the latest earnings release",
+    "days_since_earn": "Trading days since the close after the latest earnings release",
+    "ins_net_180": "Insider open-market purchases minus sales ($, Form 4) filed in the last 180 days, divided by market cap; counted only once the SEC quarterly data set was available",
+    "ins_buy_filings_180": "Number of insider open-market purchase filings (Form 4) in the last 180 days, same availability rule"
   },
   "market": {
     "vix": "VIX close (FRED VIXCLS), lagged 1 day",
@@ -66,5 +71,5 @@
     "prod": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks",
     "neg": "-a"
   },
-  "code_version": "5c4d7ad26703"
+  "code_version": "a1da6f695002"
 }
