@@ -159,7 +159,10 @@ class Generator:
         if s["family"] == "rank":
             terms = s["terms"]
             if op == "add" and len(terms) < 6:
-                terms.append({"feature": self.term_feature(), "weight": round(float(r.uniform(-0.5, 0.5)), 3)})
+                # sized relative to the existing signals, so the new one actually moves the ranking
+                scale = sum(abs(float(t["weight"])) for t in terms) or 1.0
+                w = float(r.uniform(0.15, 0.6)) * scale * float(r.choice([-1, 1]))
+                terms.append({"feature": self.term_feature(), "weight": round(w, 3)})
             elif op == "drop" and len(terms) > 1:
                 terms.pop(int(r.integers(len(terms))))
             elif op == "reweight":

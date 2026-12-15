@@ -120,3 +120,15 @@ def test_llm_reply_parsing_and_defaults(monkeypatch):
     out = g.llm_proposals(2, [], {}, {}, 10, "m", log=lambda *a: None)
     assert len(out) == 1 and out[0]["origin"] == "llm" and out[0]["nan_policy"] == "exclude"
     assert g.LAST_LLM["returned"] == 1 and g.LAST_LLM["stop_reason"] == "max_tokens"
+
+
+def test_added_signal_is_material_and_trivial_terms_do_not_make_new_ideas():
+    gen = generator.Generator(np.random.default_rng(3))
+    big = copy.deepcopy(BASE); big["terms"] = [{"feature": "roe", "weight": 21.5}]
+    for _ in range(20):
+        s = copy.deepcopy(big)
+        gen._edit_terms(s, "add")
+        w = abs(s["terms"][-1]["weight"]) / sum(abs(t["weight"]) for t in s["terms"])
+        assert w >= 0.12
+    a = copy.deepcopy(BASE); a["terms"] = [{"feature": "roe", "weight": 0.95}, {"feature": "vol_21", "weight": 0.01}]
+    assert research._signal_family(a) == research._signal_family(BASE)

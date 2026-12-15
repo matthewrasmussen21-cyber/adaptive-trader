@@ -88,8 +88,12 @@ def feature_stats(hist: list[dict], unavailable: set[str] | None = None) -> dict
 
 
 def _signal_family(spec: dict) -> str:
+    """The idea a spec expresses: its signals carrying at least 10% of the total weight.
+    A near-zero extra term does not make a new idea, so it does not earn a new elite slot."""
     if spec.get("family") == "rank":
-        return "rank:" + ",".join(sorted(t["feature"] for t in spec["terms"]))
+        tot = sum(abs(float(t["weight"])) for t in spec["terms"]) or 1.0
+        main = sorted({t["feature"] for t in spec["terms"] if abs(float(t["weight"])) / tot >= 0.1})
+        return "rank:" + ",".join(main or sorted(t["feature"] for t in spec["terms"]))
     if spec.get("family") == "ml":
         return "ml"
     return spec.get("family", "?")
