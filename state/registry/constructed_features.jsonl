@@ -1439,3 +1439,19 @@
 {"name": "prod(op_margin,dist_high_252)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=op_margin, b=dist_high_252", "first_used_run": "R20261219-023526", "created_by": "random"}
 {"name": "ratio(dist_low_63,ins_buy_filings_180)", "description": "a / b on raw values where b > 0 with a=dist_low_63, b=ins_buy_filings_180", "first_used_run": "R20261219-023526", "created_by": "random"}
 {"name": "ratio(max_ret_21,ins_buy_filings_180)", "description": "a / b on raw values where b > 0 with a=max_ret_21, b=ins_buy_filings_180", "first_used_run": "R20261219-023526", "created_by": "random"}
+{"name": "ratio(vol_21,accruals)", "description": "a / b on raw values where b > 0 with a=vol_21, b=accruals", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "prod(rs_spy_63,ins_buy_filings_180)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=rs_spy_63, b=ins_buy_filings_180", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "prod(accruals,range_21)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=accruals, b=range_21", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "prod(vol_ratio,ret_252)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=vol_ratio, b=ret_252", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "ratio(range_21,skew_63)", "description": "a / b on raw values where b > 0 with a=range_21, b=skew_63", "first_used_run": "R20261219-190651", "created_by": "repair"}
+{"name": "prod(ret_63,gap_1)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=ret_63, b=gap_1", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "ratio(earn_drift,roe)", "description": "a / b on raw values where b > 0 with a=earn_drift, b=roe", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "prod(op_margin,earn_react_3d)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=op_margin, b=earn_react_3d", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "ratio(log_mcap,ins_net_180)", "description": "a / b on raw values where b > 0 with a=log_mcap, b=ins_net_180", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "ratio(rs_spy_63,days_since_earn)", "description": "a / b on raw values where b > 0 with a=rs_spy_63, b=days_since_earn", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "ratio(eps_yoy_q,range_21)", "description": "a / b on raw values where b > 0 with a=eps_yoy_q, b=range_21", "first_used_run": "R20261219-190651", "created_by": "repair"}
+{"name": "ratio(days_since_earn,accruals)", "description": "a / b on raw values where b > 0 with a=days_since_earn, b=accruals", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "ratio(ret_5,ins_net_180)", "description": "a / b on raw values where b > 0 with a=ret_5, b=ins_net_180", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "diff(earn_drift,ret_5)", "description": "a - b on raw values (both features must share units, e.g. two returns) with a=earn_drift, b=ret_5", "first_used_run": "R20261219-190651", "created_by": "repair"}
+{"name": "ratio(roe,ni_yoy_ttm)", "description": "a / b on raw values where b > 0 with a=roe, b=ni_yoy_ttm", "first_used_run": "R20261219-190651", "created_by": "random"}
+{"name": "prod(gap_1,by)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=gap_1, b=by", "first_used_run": "R20261219-190651", "created_by": "random"}
