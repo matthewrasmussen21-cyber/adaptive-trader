@@ -1567,3 +1567,30 @@
 {"name": "ratio(up_frac_21,skew_63)", "description": "a / b on raw values where b > 0 with a=up_frac_21, b=skew_63", "first_used_run": "R20261226-025917", "created_by": "random"}
 {"name": "ratio(rs_spy_63,dist_low_252)", "description": "a / b on raw values where b > 0 with a=rs_spy_63, b=dist_low_252", "first_used_run": "R20261226-025917", "created_by": "random"}
 {"name": "prod(dvol_21,days_since_filing)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=dvol_21, b=days_since_filing", "first_used_run": "R20261226-025917", "created_by": "random"}
+{"name": "diff(ret_126,earn_drift)", "description": "a - b on raw values (both features must share units, e.g. two returns) with a=ret_126, b=earn_drift", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "diff(ret_5,earn_drift)", "description": "a - b on raw values (both features must share units, e.g. two returns) with a=ret_5, b=earn_drift", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(rev_yoy_ttm,dist_low_252)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=rev_yoy_ttm, b=dist_low_252", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(days_since_earn,vol_63)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=days_since_earn, b=vol_63", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(roe,ins_net_180)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=roe, b=ins_net_180", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(vol_63,volu_chg_5_63)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=vol_63, b=volu_chg_5_63", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(by,dist_high_252)", "description": "a / b on raw values where b > 0 with a=by, b=dist_high_252", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(days_since_earn,ret_21)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=days_since_earn, b=ret_21", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(cfy,net_margin)", "description": "a / b on raw values where b > 0 with a=cfy, b=net_margin", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "diff(rs_spy_126,earn_drift)", "description": "a - b on raw values (both features must share units, e.g. two returns) with a=rs_spy_126, b=earn_drift", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(range_21,ins_net_180)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=range_21, b=ins_net_180", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(share_chg_yoy,range_21)", "description": "a / b on raw values where b > 0 with a=share_chg_yoy, b=range_21", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(roe,ret_63)", "description": "a / b on raw values where b > 0 with a=roe, b=ret_63", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(dist_high_63,rs_sector_63)", "description": "a / b on raw values where b > 0 with a=dist_high_63, b=rs_sector_63", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(dvol_21,rs_sector_21)", "description": "a / b on raw values where b > 0 with a=dvol_21, b=rs_sector_21", "first_used_run": "R20261226-192546", "created_by": "repair"}
+{"name": "prod(by,days_since_earn)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=by, b=days_since_earn", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(volu_chg_21_126,rs_spy_126)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=volu_chg_21_126, b=rs_spy_126", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(earn_drift,cfy)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=earn_drift, b=cfy", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(log_mcap,ret_63)", "description": "a / b on raw values where b > 0 with a=log_mcap, b=ret_63", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(ret_126,roe)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=ret_126, b=roe", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(log_mcap,earn_drift)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=log_mcap, b=earn_drift", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(dist_high_252,ret_126)", "description": "a / b on raw values where b > 0 with a=dist_high_252, b=ret_126", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(earn_drift,idio_vol_63)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=earn_drift, b=idio_vol_63", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(dvol_21,eps_yoy_q)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=dvol_21, b=eps_yoy_q", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "prod(eps_yoy_q,ni_yoy_ttm)", "description": "rank(a) * rank(b) \u2014 an interaction of two cross-sectional ranks with a=eps_yoy_q, b=ni_yoy_ttm", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "ratio(roe,earn_react_3d)", "description": "a / b on raw values where b > 0 with a=roe, b=earn_react_3d", "first_used_run": "R20261226-192546", "created_by": "random"}
+{"name": "diff(ret_252,ret_126)", "description": "a - b on raw values (both features must share units, e.g. two returns) with a=ret_252, b=ret_126", "first_used_run": "R20261226-192546", "created_by": "random"}
