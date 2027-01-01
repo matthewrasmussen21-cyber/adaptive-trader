@@ -1,22 +1,22 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-31",
   "regime_now": "down_volatile",
   "books": {
     "live": {
       "label": "hold SPY",
       "spec_hash": "10e02f30b332e129",
-      "live_days": 26,
-      "live_cagr": -0.3310366178209919,
+      "live_days": 48,
+      "live_cagr": -0.18868490436861796,
       "live_max_drawdown": 0.10682224842408317,
-      "bt_cagr": 0.1441004719775869,
-      "bt_max_drawdown": 0.33717239143658817,
-      "live_vs_backtest_percentile": 0.106
+      "bt_cagr": 0.14410045827045193,
+      "bt_max_drawdown": 0.33717239029607904,
+      "live_vs_backtest_percentile": 0.138
     }
   },
   "findings": [],
-  "total_trials": 5400,
+  "total_trials": 14100,
   "challengers": [],
   "champion": "M0000",
   "research_note": "no anomalies",
-  "narrative": "Over 26 live days, the \"hold SPY\" book (the champion, M0000) shows an annualized return of -33.1%, against a backtest CAGR of +14.4%, and the current regime is labeled down_volatile. The annualized figure is extrapolated from a very short window, so it exaggerates a modest absolute move. Live max drawdown is 10.7%, well inside the backtest's 33.7%. The live-vs-backtest percentile of 0.106 puts this outcome in the weak tail of expectations but not outside them. Live results are therefore consistent with the backtest distribution, though on the unfavorable side, and 26 days is too few to say the"
+  "narrative": "The live book, a simple hold-SPY strategy (spec 10e02f30b332e129), has run for 48 days and returned an annualized -18.9%, with a max drawdown of 10.7%. The current regime is labeled down_volatile. Backtest expectations were a 14.4% CAGR and a 33.7% max drawdown, so the live CAGR is well below expectation. The drawdown, however, is much shallower than the backtest's worst case. Live performance sits at the 13.8th percentile of backtest outcomes, which is weak but not extreme, and 48 days is too short to call the results inconsistent. The shortfall is plausibly explained by the down-volatile regime, and the annualized figure is noisy over such a short window. The research run reported no anomalies, no findings, and no challengers, and M0000 remains champion after 14,100 trials. The next run should therefore explore candidates built for down or high-volatility conditions, such as lower-exposure, drawdown-limiting, or defensive-asset variants. Those candidates should be judged on regime-conditioned performance and tested against the existing champion and the live book's realized path. Any promotion should follow the normal validation process rather than changes to the live strategy itself."
 }
